@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>С Днём Матери! ♥</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Background cosmic gradient & ambient glow -->
+  <div class="cosmos-bg" aria-hidden="true"></div>
+
+  <!-- Layer 1: Iridescent falling digits & symbols (Matrix style) -->
+  <canvas id="rainCanvas" aria-hidden="true"></canvas>
+
+  <!-- Layer 2: Morphing symbol sculpture + interactive bursts -->
+  <canvas id="particleCanvas" aria-hidden="true"></canvas>
+
+  <!-- Subtle readability vignette -->
+  <div class="vignette" aria-hidden="true"></div>
+
+  <!-- Main greeting stage -->
+  <main class="stage">
+    <section class="greeting-card" id="greetingCard" aria-live="polite">
+      <div class="card-glow-border" aria-hidden="true"></div>
+
+      <div class="badge-row">
+        <span class="badge-dot" aria-hidden="true"></span>
+        <span id="dateBadge" class="badge-text">29 НОЯБРЯ · ДЕНЬ МАТЕРИ</span>
+        <span id="recipientPill" class="recipient-pill">Для любимой мамы</span>
+      </div>
+
+      <h1 id="headline" class="headline" data-text="С Днём Матери!">
+        С Днём Матери!
+      </h1>
+
+      <p id="message" class="message">
+        Спасибо за бесконечное тепло, заботу и свет, которые согревают каждый день.
+        Пусть в жизни всегда звучат радость, гармония, улыбки и сбываются самые нежные мечты!
+      </p>
+
+      <div class="card-footer">
+        <span id="signature" class="signature">С бесконечной любовью ♥</span>
+        <span id="hintLabel" class="hint-label">Нажми на экран для салюта из символов ✨</span>
+      </div>
+    </section>
+  </main>
+
+  <!-- Corner restore button when UI is hidden -->
+  <button
+    id="showUiBtn"
+    class="show-ui-btn is-hidden"
+    type="button"
+    title="Показать панель управления"
+    aria-label="Показать панель управления"
+  >
+    ✦ Панель
+  </button>
+
+  <!-- Floating glass control bar -->
+  <nav class="controls-dock" id="controlsDock" aria-label="Настройки анимации и поздравления">
+    <div class="control-group" role="group" aria-label="Форма из символов">
+      <button class="pill-btn is-active" type="button" data-shape="heart" title="Сердце из символов">
+        ♥ Сердце
+      </button>
+      <button class="pill-btn" type="button" data-shape="flower" title="Цветок из символов">
+        ✿ Цветок
+      </button>
+      <button class="pill-btn" type="button" data-shape="infinity" title="Знак бесконечности">
+        ∞ Бесконечность
+      </button>
+      <button class="pill-btn" type="button" data-shape="star" title="Звёздный вихрь">
+        ✦ Сияние
+      </button>
+      <button
+        id="autoMorphBtn"
+        class="pill-btn pill-toggle is-active"
+        type="button"
+        title="Автосмена фигур"
+      >
+        ↻ Авто
+      </button>
+    </div>
+
+    <div class="divider" aria-hidden="true"></div>
+
+    <div class="control-group palette-group" role="group" aria-label="Цветовая палитра">
+      <button
+        class="swatch-btn is-active"
+        type="button"
+        data-palette="rainbow"
+        title="Радужное сияние"
+        aria-label="Радужное сияние"
+      ></button>
+      <button
+        class="swatch-btn"
+        type="button"
+        data-palette="rose"
+        title="Розовый рассвет"
+        aria-label="Розовый рассвет"
+      ></button>
+      <button
+        class="swatch-btn"
+        type="button"
+        data-palette="cyber"
+        title="Неоновая матрица"
+        aria-label="Неоновая матрица"
+      ></button>
+      <button
+        class="swatch-btn"
+        type="button"
+        data-palette="aurora"
+        title="Северное сияние"
+        aria-label="Северное сияние"
+      ></button>
+    </div>
+
+    <div class="divider" aria-hidden="true"></div>
+
+    <div class="control-group action-group">
+      <button id="replayBtn" class="pill-btn" type="button" title="Повторить анимацию текста и салют">
+        ✦ Эффект
+      </button>
+      <button id="customizeBtn" class="pill-btn" type="button" title="Изменить текст поздравления">
+        ✎ Текст
+      </button>
+      <button id="soundBtn" class="pill-btn" type="button" title="Включить или выключить мягкий звук">
+        ♪ Звук
+      </button>
+      <button id="hideUiBtn" class="pill-btn icon-only" type="button" title="Скрыть панель (H)">
+        ✕
+      </button>
+    </div>
+  </nav>
+
+  <!-- Personalization modal -->
+  <div id="customizerBackdrop" class="customizer-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="customizer-panel">
+      <div class="modal-header">
+        <h2 id="modalTitle">Персонализировать открытку</h2>
+        <button id="closeModalBtn" class="close-modal-btn" type="button" aria-label="Закрыть">✕</button>
+      </div>
+
+      <form id="customizerForm" class="customizer-form">
+        <div class="field-row two-cols">
+          <label class="field">
+            <span>Кому</span>
+            <input id="inputRecipient" type="text" maxlength="40" placeholder="Для любимой мамы" />
+          </label>
+          <label class="field">
+            <span>Дата / повод</span>
+            <input id="inputBadge" type="text" maxlength="40" placeholder="29 НОЯБРЯ · ДЕНЬ МАТЕРИ" />
+          </label>
+        </div>
+
+        <label class="field">
+          <span>Заголовок</span>
+          <input id="inputHeadline" type="text" maxlength="48" placeholder="С Днём Матери!" />
+        </label>
+
+        <div class="presets-block">
+          <span class="presets-label">Готовые пожелания:</span>
+          <div class="presets-row">
+            <button type="button" class="preset-chip" data-preset="warm">Тёплое</button>
+            <button type="button" class="preset-chip" data-preset="gentle">Нежное</button>
+            <button type="button" class="preset-chip" data-preset="matrix">В стиле кода</button>
+            <button type="button" class="preset-chip" data-preset="short">Короткое</button>
+          </div>
+        </div>
+
+        <label class="field">
+          <span>Текст поздравления</span>
+          <textarea id="inputMessage" rows="3" maxlength="260" placeholder="Напишите тёплые слова..."></textarea>
+        </label>
+
+        <label class="field">
+          <span>Подпись</span>
+          <input id="inputSignature" type="text" maxlength="48" placeholder="С бесконечной любовью ♥" />
+        </label>
+
+        <div class="modal-actions">
+          <button id="resetTextBtn" type="button" class="btn-secondary">Сбросить</button>
+          <button type="submit" class="btn-primary">Применить и запустить ✨</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
